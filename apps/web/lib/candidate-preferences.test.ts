@@ -47,7 +47,16 @@ describe("candidateQuizSchema", () => {
   it("a pergunta de área não oferece system design nem comportamental", () => {
     const values = ROLE_AREA_OPTIONS.map((option) => option.value);
 
-    expect(values).toEqual(["software_engineer", "ai_engineer", "mobile", "data"]);
+    expect(values).toEqual([
+      "software_engineer",
+      "ai_engineer",
+      "mobile",
+      "data",
+      "devops",
+      "security",
+      "qa",
+      "product",
+    ]);
     expect(candidateQuizSchema.safeParse({ ...EMPTY, areas: ["system_design"] }).success).toBe(false);
   });
 });

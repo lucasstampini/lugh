@@ -1,12 +1,11 @@
 import { redirect } from "next/navigation";
-import { candidateOnboardingSteps } from "@/components/onboarding/steps";
-import { StepHeader } from "@/components/step-header";
-import { WizardShell } from "@/components/wizard-shell";
 import { createClient } from "@/lib/supabase/server";
 import { CandidateQuiz } from "./candidate-quiz";
 
 export const instant = false;
 
+// Questionário do candidato no mesmo desenho da escolha de papel: tela própria,
+// centrada, sem lateral nem lista de etapas.
 export default async function OnboardingCandidatoPage() {
   const supabase = await createClient();
   const {
@@ -24,19 +23,11 @@ export default async function OnboardingCandidatoPage() {
     .single();
 
   return (
-    <WizardShell
-      header={<StepHeader label="passo 2 de 3" />}
-      activeStep={2}
-      steps={candidateOnboardingSteps()}
-      eyebrow="Bem-vindo ao Lugh."
-      heroLines={["Seu treino", "começa", "aqui."]}
-      dicaLabel="Dica"
-      dicaText="São cinco perguntas rápidas e dá para pular qualquer uma. No fim você vê quem combina com o que respondeu."
-    >
+    <main className="flex min-h-screen flex-col items-center justify-center px-6 py-16">
       <CandidateQuiz
         initialName={profile?.name ?? ""}
         needsTermsAcceptance={!profile?.terms_accepted_at}
       />
-    </WizardShell>
+    </main>
   );
 }
