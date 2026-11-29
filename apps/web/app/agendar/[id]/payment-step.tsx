@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FormAlert } from "@/components/form-field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CONTACT_EMAIL } from "@/lib/legal";
 import type { PaymentView } from "@/lib/payments";
 
 // De quanto em quanto tempo a tela pergunta se o PIX já caiu.
@@ -210,8 +211,11 @@ export function PaymentStep({
       <div role="alert" className="edge flex flex-col items-start gap-3.5 rounded-2xl px-6 py-[clamp(28px,5vw,56px)]">
         <h1 className={H2}>Recebemos seu PIX, mas o horário já foi ocupado</h1>
         <p className="text-muted-foreground max-w-[52ch]">
-          O pagamento chegou depois do prazo e outra pessoa agendou esse horário. Fale com a
-          gente para receber o valor de volta ou escolher outro horário sem pagar de novo.
+          O pagamento chegou depois do prazo e outra pessoa agendou esse horário.{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand-deep font-bold underline underline-offset-2">
+            Fale com a gente
+          </a>{" "}
+          para receber o valor de volta ou escolher outro horário sem pagar de novo.
         </p>
         <Link
           href="/sessoes"
