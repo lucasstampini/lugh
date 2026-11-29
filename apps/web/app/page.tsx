@@ -385,7 +385,7 @@ export default function Home() {
 
         {/* A sala: captura da sala de verdade (editor compartilhado, vídeo e o
             cursor da outra pessoa), na moldura de tinta do resto da página. */}
-        <section id="a-sala" className="edge-t bg-secondary">
+        <section id="a-sala" className="edge-t bg-background">
           <div className={`${SECTION} flex flex-col gap-[clamp(24px,3vw,40px)] py-[clamp(56px,7vw,96px)]`}>
             <SectionHead eyebrow="A sala" title="Vídeo, código e quadro na mesma tela">
               <p className="text-muted-foreground max-w-[58ch] text-[17px]">
@@ -412,7 +412,7 @@ export default function Home() {
 
         {/* Vitrine de entrevistadores: o desenho do /preview trazido para a
             paleta atual. Card do meio levantado, os das pontas inclinados. */}
-        <section id="profissionais" className="edge-t bg-secondary">
+        <section id="profissionais" className="edge-t bg-background">
           <div className={`${SECTION} flex flex-col gap-[clamp(28px,3.5vw,48px)] py-[clamp(56px,7vw,96px)]`}>
             <SectionHead
               eyebrow="Profissionais"
