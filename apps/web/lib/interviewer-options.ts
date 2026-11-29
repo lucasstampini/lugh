@@ -3,6 +3,10 @@ export const AREA_OPTIONS = [
   { value: "ai_engineer", label: "AI Engineer" },
   { value: "mobile", label: "Mobile" },
   { value: "data", label: "Dados" },
+  { value: "devops", label: "DevOps e Cloud" },
+  { value: "security", label: "Segurança" },
+  { value: "qa", label: "QA e Testes" },
+  { value: "product", label: "Produto" },
   { value: "system_design", label: "System design" },
   { value: "behavioral", label: "Comportamental" },
 ] as const;
