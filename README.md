@@ -2,8 +2,6 @@
   <img src="assets/lugh-banner.png" alt="Lugh" width="640">
 </p>
 
-<p align="center"><strong>Treine. Prove. Entre.</strong></p>
-
 ---
 
 ## O problema
