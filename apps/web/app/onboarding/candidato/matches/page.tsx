@@ -4,14 +4,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CodeBlock, CodeMuted } from "@/components/code-block";
-import { Eyebrow } from "@/components/eyebrow";
 import { FormAlert } from "@/components/form-field";
 import { FadeIn } from "@/components/motion/fade-in";
-import { candidateOnboardingSteps } from "@/components/onboarding/steps";
+import { OnboardingKicker } from "@/components/onboarding/kicker";
 import { Stars } from "@/components/stars";
-import { StepHeader } from "@/components/step-header";
 import { buttonVariants } from "@/components/ui/button";
-import { WizardShell } from "@/components/wizard-shell";
 import { preferencesFromProfile } from "@/lib/candidate-preferences";
 import { formatPrice } from "@/lib/format-price";
 import { formatSessionDate } from "@/lib/format-session-date";
@@ -150,30 +147,25 @@ export default async function OnboardingMatchesPage() {
     preferences.careerStage !== null;
 
   return (
-    <WizardShell
-      header={<StepHeader label="passo 3 de 3" />}
-      activeStep={3}
-      steps={candidateOnboardingSteps(true)}
-      eyebrow="Bem-vindo ao Lugh."
-      heroLines={["Quem treina", "com você."]}
-      dicaLabel="Dica"
-      dicaText="Você paga só pela sessão que marcar. O perfil completo fica para depois, em Seu perfil."
-    >
-      <div className="flex max-w-[860px] flex-col gap-7">
-        <div className="flex flex-col gap-2">
-          <Eyebrow>seus matches</Eyebrow>
-          <h1 className="font-heading text-[clamp(30px,3.4vw,44px)] leading-[1.05] font-extrabold tracking-[-0.02em]">
+    <main className="flex min-h-screen flex-col items-center justify-center px-6 py-16">
+      <div className="flex w-full max-w-[860px] flex-col gap-10">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <OnboardingKicker>Seus matches</OnboardingKicker>
+          <h1 className="font-heading text-[clamp(2rem,5vw,3rem)] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance">
             {answeredSomething ? "Combinam com o que você respondeu" : "Por onde começar"}
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-foreground/70 text-lg text-pretty">
             {answeredSomething
               ? "Escolhidos pela sua área, pelo tipo de entrevista e por quem tem horário livre."
               : "Você pulou as perguntas, então estes são os mais bem avaliados com horário livre."}
           </p>
+          <p className="text-muted-foreground text-sm">
+            Você paga só pela sessão que marcar. O perfil completo fica para depois, em Seu perfil.
+          </p>
         </div>
 
         {error ? (
-          <div className="flex flex-col items-start gap-4">
+          <div className="flex flex-col items-center gap-4">
             <FormAlert title="Não deu para carregar os entrevistadores.">
               Tente de novo em alguns segundos.
             </FormAlert>
@@ -198,7 +190,7 @@ export default async function OnboardingMatchesPage() {
           </ol>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
           <Link href="/entrevistadores" className={buttonVariants({ variant: "outline" })}>
             Ver todos os entrevistadores
           </Link>
@@ -210,6 +202,6 @@ export default async function OnboardingMatchesPage() {
           </Link>
         </div>
       </div>
-    </WizardShell>
+    </main>
   );
 }

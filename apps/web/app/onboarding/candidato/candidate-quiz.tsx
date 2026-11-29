@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { saveCandidateQuiz } from "@/app/onboarding/actions";
-import { Eyebrow } from "@/components/eyebrow";
 import { Field, FormAlert } from "@/components/form-field";
 import { springSoft } from "@/components/motion/springs";
+import { OnboardingKicker } from "@/components/onboarding/kicker";
 import { TermsConsent } from "@/components/terms-consent";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +46,8 @@ const LAST_STEP = QUESTIONS.length - 1;
 
 // Opção do questionário: botão com `aria-pressed`. Marcada fica em tinta com texto
 // branco (DESIGN.md, seção 7); a cor não é a única pista, o peso do título também muda.
+// A largura vem de quem agrupa: grade de duas colunas para opção só com título, uma
+// linha por opção quando tem descrição. Assim nenhuma opção estica sozinha na última linha.
 function Option({
   pressed,
   onClick,
@@ -62,9 +64,9 @@ function Option({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`edge lift flex min-h-11 flex-[1_1_220px] cursor-pointer flex-col gap-1 rounded-[14px] px-4 py-3.5 text-left ${
-        pressed ? "bg-foreground text-background" : "bg-card hover-deep"
-      }`}
+      className={`edge lift flex min-h-14 cursor-pointer flex-col justify-center gap-1 rounded-[14px] px-4 py-3.5 ${
+        description ? "text-left" : "items-center text-center"
+      } ${pressed ? "bg-foreground text-background" : "bg-card hover-deep"}`}
     >
       <span className={pressed ? "font-extrabold" : "font-bold"}>{title}</span>
       {description ? <span className="text-sm opacity-80">{description}</span> : null}
@@ -165,7 +167,7 @@ export function CandidateQuiz({
   }
 
   return (
-    <form action={formAction} className="flex max-w-[720px] flex-col gap-7">
+    <form action={formAction} className="flex w-full max-w-[600px] flex-col gap-10">
       {/* As respostas vão em campos escondidos: só a pergunta atual está montada. */}
       {areas.map((area) => (
         <input key={area} type="hidden" name="areas" value={area} />
@@ -179,23 +181,23 @@ export function CandidateQuiz({
 
       <motion.div
         key={step}
-        className="flex flex-col gap-7 motion-reduce:transform-none!"
+        className="flex flex-col gap-8 motion-reduce:transform-none!"
         initial={{ opacity: 0, x: 24 }}
         animate={{ opacity: 1, x: 0 }}
         transition={springSoft}
       >
-        <div className="flex flex-col gap-2">
-          <Eyebrow>
-            pergunta {step + 1} de {QUESTIONS.length}
-          </Eyebrow>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <OnboardingKicker>
+            Pergunta {step + 1} de {QUESTIONS.length}
+          </OnboardingKicker>
           <h1
             ref={titleRef}
             tabIndex={-1}
-            className="font-heading text-[clamp(30px,3.4vw,44px)] leading-[1.05] font-extrabold tracking-[-0.02em] outline-none"
+            className="font-heading text-[clamp(2rem,5vw,3rem)] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance outline-none"
           >
             {question.title}
           </h1>
-          <p className="text-muted-foreground">{question.help}</p>
+          <p className="text-foreground/70 text-lg text-pretty">{question.help}</p>
         </div>
 
         {state?.error ? <FormAlert title={state.error} /> : null}
@@ -216,7 +218,11 @@ export function CandidateQuiz({
             {needsTermsAcceptance ? <TermsConsent /> : null}
           </div>
         ) : (
-          <div role="group" aria-label={question.title} className="flex flex-wrap gap-3">
+          <div
+            role="group"
+            aria-label={question.title}
+            className={step === 0 ? "grid grid-cols-2 gap-3" : "flex flex-col gap-3"}
+          >
             {options}
           </div>
         )}
