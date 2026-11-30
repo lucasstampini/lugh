@@ -2,6 +2,10 @@
   <img src="assets/lugh-banner.png" alt="Lugh" width="640">
 </p>
 
+<p align="center">
+  <a href="https://www.lughapp.com.br"><strong>www.lughapp.com.br</strong></a>
+</p>
+
 ---
 
 ## O problema
@@ -13,10 +17,10 @@ Nunca tanta gente tentou entrar em tecnologia, e a porta de entrada nunca esteve
 | **+70,4%** de matrículas em graduações de TIC no Brasil entre 2019 e 2023 | Brasscom [1] |
 | **89,7 mil** formados em cursos superiores de tecnologia em 2023, mais 16 mil em cursos técnicos | Brasscom [1] |
 | **Menos de 5%** das 1,8 milhão de vagas ofertadas nesses cursos em 2023 terminaram em diploma | Brasscom [1] |
-| **Quase 20%** de queda no emprego de desenvolvedores de 22 a 25 anos desde o fim de 2022 (EUA) | Stanford Digital Economy Lab [2] |
+| Nos EUA, o emprego de jovens de 22 a 25 anos em ocupações expostas à IA está **19% abaixo** do que estaria se tivesse acompanhado o dos colegas menos expostos | Stanford Digital Economy Lab [2] |
 | No Brasil, o efeito da IA generativa sobre ocupação e renda se concentra em **jovens de 18 a 29 anos** | FGV IBRE [3] |
 
-O mercado continua dizendo que falta gente: em cinco anos pediu 665 mil profissionais e a formação entregou 465 mil [1]. Só que a falta é de profissional pronto. Quem está começando disputa poucas vagas com muita gente, passa por várias etapas e quase nunca recebe retorno sobre o que errou.
+O mercado continua dizendo que falta gente: em cinco anos, as vagas formais que exigem diploma pediram 665 mil profissionais, e os cursos superiores e técnicos entregaram 465 mil [1]. Só que a falta é de profissional pronto. Quem está começando disputa poucas vagas com muita gente, passa por várias etapas e quase nunca recebe retorno sobre o que errou.
 
 O resultado: o candidato treina sozinho, com listas de perguntas genéricas, e só descobre como uma entrevista funciona quando já está nela, valendo a vaga.
 
@@ -30,8 +34,6 @@ Não é um processo seletivo e não vale vaga. Quem entrevista não precisa ser 
 2. Agenda um horário e paga por PIX.
 3. Os dois entram numa sala própria do Lugh, com vídeo, editor de código compartilhado e quadro de system design. Nada para instalar.
 4. No fim, o candidato recebe um feedback estruturado, junto com o código e o quadro da sessão.
-
-Cada sessão custa em torno de R$ 100, variando com a senioridade de quem entrevista.
 
 **Para o candidato:** chegar na entrevista de verdade já tendo passado por ela, e conhecer alguém de dentro do mercado.
 
@@ -80,7 +82,7 @@ O Lugh tem duas metades: um **marketplace** (perfis, busca, agenda, pagamento, f
 | Serviço | Para quê | Como |
 |---|---|---|
 | **LiveKit Cloud** | Áudio e vídeo da sala (WebRTC) | O servidor emite um token por participante, só na janela de horário da sessão |
-| **Judge0 na AWS** | Executar o código do editor (JavaScript, Python e Java) | Instância própria numa EC2. Só o servidor fala com ela, com limite de tempo e de frequência |
+| **Judge0 na AWS** | Executar o código do editor (13 linguagens, entre elas JavaScript, TypeScript, Python, Java, C++ e Go) | Instância própria numa EC2. Só o servidor fala com ela, com limite de tempo e de frequência |
 | **AbacatePay** | Pagamento por PIX | Cobrança criada no servidor. Webhook com assinatura validada e idempotente |
 | **Resend** | E-mails de confirmação, lembrete e feedback | Enviados pelo servidor |
 | **Hocuspocus** | Sincronizar editor e quadro entre os participantes | Autentica com JWT assinado pelo Next.js e persiste o documento no Supabase |
@@ -118,6 +120,7 @@ npm run dev
 Em desenvolvimento, a documentação interativa da API (Swagger UI) fica em `http://localhost:3000/api/docs`. Ela não existe em produção.
 
 ```bash
+# em apps/web
 npm run build      # build de produção
 npm run lint       # lint
 npm test           # Vitest
@@ -135,5 +138,5 @@ Lucas e Moacir. Projeto do Hack Brasil 2026.
 ## Fontes
 
 1. Brasscom, em reportagem da Agência O Globo de 01/04/2025: [Déficit de profissionais de tecnologia reduz, mas setor enfrenta fuga das universidades](https://www.folhape.com.br/economia/deficit-de-profissionais-de-tecnologia-reduz-mas-setor-enfrenta-fuga/401535/)
-2. Brynjolfsson, Chandar e Chen (Stanford Digital Economy Lab, 2025): [Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of Artificial Intelligence](https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine)
+2. Brynjolfsson, Chandar e Chen (Stanford Digital Economy Lab, 2025, revisado em 2026): [Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of Artificial Intelligence](https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine)
 3. Daniel Duque (FGV IBRE, 27/04/2026): [Inteligência artificial generativa e mercado de trabalho no Brasil](https://blogdoibre.fgv.br/posts/inteligencia-artificial-generativa-e-mercado-de-trabalho-no-brasil-evidencias-iniciais-sobre)
