@@ -3,7 +3,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { initials } from "@/lib/initials";
 import { createClient } from "@/lib/supabase/client";
@@ -19,16 +18,17 @@ export function SiteHeaderAccount({
 }) {
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const router = useRouter();
   const reduceMotion = useReducedMotion();
 
   async function handleLogout() {
     setLoggingOut(true);
     const supabase = createClient();
     await supabase.auth.signOut();
-    setOpen(false);
-    router.push("/login");
-    router.refresh();
+    // Recarga completa, e não router.push: com cacheComponents o Next guarda o estado das
+    // páginas já visitadas, e o que era da conta anterior reapareceria no próximo login
+    // (o próprio "Saindo..." ficava preso, com o botão desabilitado).
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a recarga é o objetivo, ver acima
+    window.location.assign("/login");
   }
 
   return (
