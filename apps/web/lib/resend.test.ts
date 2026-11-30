@@ -51,6 +51,7 @@ describe("sendEmail", () => {
     expect(body).toEqual({
       from: "Lugh <onboarding@resend.dev>",
       to: "pedro@exemplo.com",
+      reply_to: "contato@lughapp.com.br",
       subject: "Sessão confirmada",
       html: "<p>Olá</p>",
       text: "Olá",

@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { formatPrice } from "@/lib/format-price";
 import { WEEKDAY_LABELS } from "@/lib/interviewer-options";
 import { formatSessionDate } from "@/lib/format-session-date";
+import { CONTACT_EMAIL } from "@/lib/legal";
 import { retryPendingPayouts, sumEarnings } from "@/lib/payments";
 import { createClient } from "@/lib/supabase/server";
 import { AddBlockForm } from "./add-block-form";
@@ -30,7 +31,7 @@ const STATUS_COPY: Record<Status, { chip: string; title: string; text: string }>
   desativado: {
     chip: "border-foreground bg-foreground text-background",
     title: "Seu perfil está desativado",
-    text: "Seu perfil foi retirado do marketplace pela equipe do Lugh. Fale com a gente para reativar.",
+    text: "Seu perfil foi retirado do marketplace pela equipe do Lugh.",
   },
 };
 
@@ -164,7 +165,21 @@ export default async function PainelPage() {
               status: {status}
             </span>
             <h2 className="font-heading text-[26px] leading-tight font-bold">{copy.title}</h2>
-            <p className="text-muted-foreground max-w-[52ch]">{copy.text}</p>
+            <p className="text-muted-foreground max-w-[52ch]">
+              {copy.text}
+              {status === "desativado" ? (
+                <>
+                  {" "}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="text-brand-deep font-bold underline underline-offset-2"
+                  >
+                    Fale com a gente
+                  </a>{" "}
+                  para reativar.
+                </>
+              ) : null}
+            </p>
             <div className="mt-1 flex flex-wrap items-center gap-x-[18px] gap-y-2.5">
               {interviewer.active ? <PausedToggle paused={interviewer.paused} /> : null}
               <Link href={`/entrevistadores/${user.id}`} className={TEXT_LINK}>

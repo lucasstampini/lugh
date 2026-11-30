@@ -1,6 +1,8 @@
 // Só servidor: usa a chave da Resend. Nunca importar em componente "use client".
 // Cliente da API de e-mails (https://resend.com/docs/api-reference/emails/send-email).
 
+import { CONTACT_EMAIL } from "@/lib/legal";
+
 const API_URL = "https://api.resend.com/emails";
 const TIMEOUT_MS = 5_000;
 
@@ -50,6 +52,8 @@ export async function sendEmail(input: EmailInput, env: Env = process.env): Prom
       body: JSON.stringify({
         from: env.EMAIL_FROM?.trim() || DEFAULT_FROM,
         to: input.to,
+        // Quem responde um e-mail automático cai no canal de contato, não no remetente.
+        reply_to: CONTACT_EMAIL,
         subject: input.subject,
         html: input.html,
         text: input.text,

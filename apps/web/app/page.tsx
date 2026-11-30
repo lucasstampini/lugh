@@ -18,6 +18,7 @@ import { PriceStepper } from "@/components/demo/price-stepper";
 import { PortalGate } from "@/components/motion/portal-gate";
 import { LandingHeaderActions } from "@/components/landing-header-actions";
 import { buttonVariants } from "@/components/ui/button";
+import { CONTACT_EMAIL } from "@/lib/legal";
 
 // Tudo nesta página é ilustrativo (perfis, horários, preços, feedback): serve
 // para mostrar como o produto funciona. Os dados reais ficam em /entrevistadores.
@@ -168,6 +169,10 @@ const FAQ = [
     question: "O Lugh garante uma vaga?",
     answer:
       "Não. O Lugh oferece prática e feedback para você chegar mais preparado. A contratação depende de cada processo seletivo.",
+  },
+  {
+    question: "Como falo com o Lugh?",
+    answer: `Escreva para ${CONTACT_EMAIL}.`,
   },
 ];
 
@@ -653,6 +658,9 @@ export default function Home() {
           <Link href="/privacidade" className={NAV_LINK}>
             Privacidade
           </Link>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={NAV_LINK}>
+            Contato
+          </a>
         </nav>
         <span className="text-muted-foreground font-mono text-xs">© 2026 Lugh</span>
       </footer>

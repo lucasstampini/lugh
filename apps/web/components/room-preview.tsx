@@ -58,7 +58,7 @@ export function RoomPreview() {
           >
             <Image
               src="/illustrations/camila-retrato-editorial.png"
-              alt="Camila, a entrevistadora"
+              alt="A entrevistadora"
               fill
               className="object-cover"
               unoptimized
@@ -176,7 +176,7 @@ export function RoomPreview() {
             <WanderingCursor
               points={CAMILA_CURSOR_PATH}
               color="#8F86FF"
-              label="Camila"
+              label="Entrevistadora"
               duration={9}
             />
             <WanderingCursor

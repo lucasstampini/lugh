@@ -87,13 +87,13 @@ export function RoomCollage() {
           <div className="edge relative aspect-[4/3] overflow-hidden rounded-[9px]">
             <Image
               src="/illustrations/camila-retrato-editorial.png"
-              alt="Ilustração da entrevistadora Camila"
+              alt="Ilustração da entrevistadora"
               width={400}
               height={360}
               className="size-full object-cover"
             />
             <span className="edge bg-primary text-ink absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-px font-mono text-[11px] font-bold">
-              Camila
+              Entrevistadora
             </span>
           </div>
           <div className="edge relative aspect-[4/3] overflow-hidden rounded-[9px]">
@@ -155,7 +155,7 @@ export function RoomCollage() {
               {"        # e se o par já foi visto?"}
             </span>
             <Caret className="[animation-delay:.4s]" />{" "}
-            <LineAuthor name="Camila" tone="interviewer" />
+            <LineAuthor name="Entrevistadora" tone="interviewer" />
           </div>
         </div>
 
@@ -202,7 +202,7 @@ export function RoomCollage() {
             100%
           </span>
 
-          <DemoCursor name="Camila" tone="interviewer" className="drift-a top-[44%] left-[22%]" />
+          <DemoCursor name="Entrevistadora" tone="interviewer" className="drift-a top-[44%] left-[22%]" />
           <DemoCursor name="Você" tone="candidate" className="drift-b top-[60%] left-[64%]" />
         </div>
       </div>
