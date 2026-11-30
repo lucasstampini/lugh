@@ -60,7 +60,7 @@ export function getMeta(ydoc: Y.Doc): Y.Map<unknown> {
   return ydoc.getMap("meta");
 }
 
-// Elementos do quadro: cada item é um Y.Map { el, pos } no formato do y-excalidraw
+// Elementos do quadro: cada item é um Y.Map { el, pos }, formato herdado do y-excalidraw
 // (el = elemento do Excalidraw, pos = índice fracionário que define a ordem das camadas).
 export function getBoard(ydoc: Y.Doc): Y.Array<Y.Map<unknown>> {
   return ydoc.getArray("board");

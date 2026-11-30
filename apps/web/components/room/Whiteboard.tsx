@@ -5,16 +5,16 @@ import "@excalidraw/excalidraw/index.css";
 import { Excalidraw } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { useEffect, useRef, useState } from "react";
-import { ExcalidrawBinding } from "y-excalidraw";
 import * as Y from "yjs";
 
+import { BoardBinding } from "@/lib/room/board-binding";
 import { getBoard, getBoardAssets } from "@/lib/room/collab";
 
 import { attachBoardUndo } from "./board-undo";
 import { useCollab } from "./CollabProvider";
 import { useSceneReady } from "./use-scene-ready";
 
-type PointerUpdate = ExcalidrawBinding["onPointerUpdate"];
+type PointerUpdate = BoardBinding["onPointerUpdate"];
 
 // Quadro branco da sala (fase 1, bullets 4 e 5): Excalidraw para desenhar a arquitetura em
 // entrevistas de system design, sincronizado com o outro participante pelo mesmo
@@ -36,7 +36,7 @@ export default function Whiteboard() {
     const board = getBoard(collab.ydoc);
     // O binding lê o que já está no documento (quem entra depois vê o desenho) e, dali em
     // diante, leva cada mudança do Excalidraw para o Yjs e vice-versa.
-    const binding = new ExcalidrawBinding(board, getBoardAssets(collab.ydoc), api, collab.provider.awareness ?? undefined);
+    const binding = new BoardBinding(board, getBoardAssets(collab.ydoc), api, collab.provider.awareness ?? undefined);
     // Desfazer só as próprias ações: o UndoManager rastreia apenas transações do binding local.
     const undoManager = new Y.UndoManager(board, { trackedOrigins: new Set([binding]) });
     const detachUndo = attachBoardUndo(container, undoManager);

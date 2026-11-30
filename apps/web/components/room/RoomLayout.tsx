@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LANGUAGE_NOTES } from "@/lib/room/run-code";
 import { SESSION_TYPE_LABELS, type RoomSession } from "@/lib/room/session";
 
+import { BoardErrorBoundary } from "./BoardErrorBoundary";
 import { useCollab } from "./CollabProvider";
 import { ConnectionStatus } from "./ConnectionStatus";
 import { EndSessionButton } from "./EndSessionButton";
@@ -163,7 +164,9 @@ export function RoomLayout({ session, onSessionEnded, sessionId, userName }: Pro
               <RunOutput run={run} stdin={stdin} onStdinChange={changeStdin} canEditStdin={canRun} />
             </TabsContent>
             <TabsContent value="board" keepMounted className="flex min-h-0 flex-col data-hidden:hidden">
-              <Whiteboard />
+              <BoardErrorBoundary>
+                <Whiteboard />
+              </BoardErrorBoundary>
             </TabsContent>
           </Tabs>
         </main>

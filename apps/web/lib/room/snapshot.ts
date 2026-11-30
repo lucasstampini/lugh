@@ -39,7 +39,7 @@ export function decodeSnapshot(state: Uint8Array): SessionSnapshot | null {
   try {
     Y.applyUpdate(ydoc, state);
 
-    // O y-excalidraw guarda cada elemento como { pos, el }: `pos` é o índice fracionário
+    // O binding do quadro guarda cada elemento como { pos, el }: `pos` é o índice fracionário
     // que dá a ordem de desenho (quem está na frente de quem).
     const boardElements = getBoard(ydoc)
       .toArray()

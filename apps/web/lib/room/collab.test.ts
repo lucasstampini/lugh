@@ -19,9 +19,9 @@ import type { Socket } from "node:net";
 import { Server } from "@hocuspocus/server";
 import { jwtVerify } from "jose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { yjsToExcalidraw } from "y-excalidraw";
 import * as Y from "yjs";
 
+import { readBoard } from "./board-binding";
 import { createCollabToken } from "./collab-token";
 import { createCollab, getBoard, getBoardAssets, getCode, getMeta, type Collab } from "./collab";
 import { getLanguage, setLanguage } from "./meta";
@@ -46,7 +46,7 @@ async function startServer(port = 0) {
   return { server, crash };
 }
 
-// Um elemento do quadro no formato que o y-excalidraw grava: Y.Map { el, pos }.
+// Um elemento do quadro no formato que o binding grava: Y.Map { el, pos }.
 function boardElement(id: string, pos: string) {
   const item = new Y.Map<unknown>();
   item.set("el", { id, type: "rectangle", version: 1 });
@@ -55,7 +55,7 @@ function boardElement(id: string, pos: string) {
 }
 
 function boardIds(collab: Collab) {
-  return yjsToExcalidraw(getBoard(collab.ydoc)).map((el: { id: string }) => el.id);
+  return readBoard(getBoard(collab.ydoc)).map((el) => (el as { id: string }).id);
 }
 
 function waitForSync(collab: Collab) {
