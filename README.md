@@ -39,6 +39,24 @@ Não é um processo seletivo e não vale vaga. Quem entrevista não precisa ser 
 
 **Para o entrevistador:** renda extra, prática de entrevistar e contato com talentos antes de todo mundo.
 
+## Para avaliar a demo
+
+A demo em [www.lughapp.com.br](https://www.lughapp.com.br) roda com a AbacatePay em Modo Teste: nenhum PIX é cobrado de verdade. Para percorrer o fluxo inteiro sem pagar e sem esperar o horário marcado, a interface tem dois atalhos:
+
+| Atalho | Onde fica | O que faz |
+|---|---|---|
+| **Simular pagamento** | Tela do PIX, ao lado de "Copiar código" | Paga a cobrança sem dinheiro de verdade. A sessão é confirmada pelo mesmo caminho do pagamento real, com os e-mails |
+| **Adiantar sessão** | Minhas sessões, na sessão confirmada | Traz o início da sessão para agora, mantendo a duração. O botão "Entrar na sala" libera na hora |
+
+Roteiro sugerido:
+
+1. Crie uma conta de candidato, escolha um entrevistador e agende um horário.
+2. Na tela do PIX, clique em **Simular pagamento**.
+3. Em Minhas sessões, clique em **Adiantar sessão** e depois em **Entrar na sala**.
+4. Para ver os dois lados da sala, entre com a conta do entrevistador em outro navegador ou numa janela anônima. O atalho de adiantar aparece para os dois participantes.
+
+Os atalhos só existem com chave de teste da AbacatePay. Com chave de produção, os botões não aparecem e as rotas por trás deles recusam a chamada.
+
 ## Visão técnica
 
 O Lugh tem duas metades: um **marketplace** (perfis, busca, agenda, pagamento, feedback) e uma **sala em tempo real** (vídeo, editor, quadro, execução de código).
