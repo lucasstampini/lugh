@@ -113,6 +113,54 @@ export async function startSession(sessionId: string, role: SessionRole): Promis
   if (error) throw new Error(`Falha ao iniciar a sessão: ${error.message}`);
 }
 
+// Código do Postgres para exclusion constraint violada (trava de double booking).
+const EXCLUSION_VIOLATION = "23P01";
+
+export type AdvanceResult =
+  | "advanced"
+  // Outra sessão ativa do candidato ou do entrevistador ocupa o horário de agora.
+  | "conflict"
+  // A sessão não está confirmada (scheduled): não há o que adiantar.
+  | "unavailable";
+
+// Atalho do Modo Teste, para a demo: traz o início de uma sessão confirmada para agora e
+// mantém a duração, para a sala abrir na hora. Não muda o status. Quem chama já conferiu
+// login, participação e o Modo Teste. Lança erro quando o banco falha.
+export async function advanceSession(
+  sessionId: string,
+  now: Date = new Date(),
+): Promise<AdvanceResult> {
+  const admin = createAdminClient();
+
+  const { data: session, error } = await admin
+    .from("sessions")
+    .select("starts_at, ends_at")
+    .eq("id", sessionId)
+    .eq("status", "scheduled")
+    .maybeSingle();
+
+  if (error) throw new Error(`Falha ao ler a sessão: ${error.message}`);
+  if (!session) return "unavailable";
+
+  const durationMs = new Date(session.ends_at).getTime() - new Date(session.starts_at).getTime();
+
+  const { data: advanced, error: updateError } = await admin
+    .from("sessions")
+    .update({
+      starts_at: now.toISOString(),
+      ends_at: new Date(now.getTime() + durationMs).toISOString(),
+    })
+    .eq("id", sessionId)
+    .eq("status", "scheduled")
+    .select("id");
+
+  if (updateError) {
+    if (updateError.code === EXCLUSION_VIOLATION) return "conflict";
+    throw new Error(`Falha ao adiantar a sessão: ${updateError.message}`);
+  }
+  return advanced.length > 0 ? "advanced" : "unavailable";
+}
+
 // scheduled ou in_progress → no_show para toda sessão cujo horário acabou sem os dois na
 // sala. Não há cron: roda quando a lista de sessões é aberta. Melhor esforço: até rodar,
 // getSessionForUser já devolve essas sessões como no_show.

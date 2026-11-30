@@ -3,6 +3,7 @@ import {
   createPixCharge,
   isSplitUnavailable,
   isTestMode,
+  simulatePixPayment,
   withdrawFromSubAccount,
   type PixCharge,
   type PixChargeInput,
@@ -328,6 +329,30 @@ export async function refreshPaymentStatus(
   const after = await read();
   if (!after.session) return null;
   return { status: after.session.status, paid: isPaid(after.payment?.status) };
+}
+
+// Atalho do Modo Teste: paga a cobrança PIX da sessão na AbacatePay sem dinheiro de
+// verdade e confirma pelo caminho real (refreshPaymentStatus → confirmPayment, com os
+// e-mails). Quem chama já conferiu login, participação e o Modo Teste. Sem cobrança
+// pendente não há o que simular: devolve o status atual. Devolve null se a sessão não
+// existe. Lança erro quando o banco ou a AbacatePay falham.
+export async function simulatePayment(
+  sessionId: string,
+  now: Date = new Date(),
+): Promise<PaymentStatus | null> {
+  const { data: payment, error } = await createAdminClient()
+    .from("payments")
+    .select("abacate_billing_id, status")
+    .eq("session_id", sessionId)
+    .maybeSingle();
+
+  if (error) throw new Error(`Falha ao ler o pagamento: ${error.message}`);
+
+  if (payment?.status === "pending") {
+    await simulatePixPayment(payment.abacate_billing_id);
+  }
+
+  return refreshPaymentStatus(sessionId, now);
 }
 
 export type ReleaseResult =

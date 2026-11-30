@@ -66,12 +66,15 @@ export function PaymentStep({
   interviewerId,
   initialPayment,
   initialExpired,
+  canSimulate,
 }: {
   sessionId: string;
   interviewerId: string;
   // null quando a cobrança ainda não existe (a AbacatePay falhou na hora de agendar).
   initialPayment: PaymentView | null;
   initialExpired: boolean;
+  // Modo Teste da AbacatePay: mostra o atalho que paga o PIX sem dinheiro de verdade.
+  canSimulate: boolean;
 }) {
   const router = useRouter();
   const [payment, setPayment] = useState(initialPayment);
@@ -82,6 +85,8 @@ export function PaymentStep({
   // null até o navegador montar: o servidor não conhece o relógio de quem vê a tela.
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const [simulating, setSimulating] = useState(false);
+  const [simulateError, setSimulateError] = useState<string | null>(null);
   const codeRef = useRef<HTMLInputElement>(null);
 
   const goToSessions = useCallback(() => {
@@ -106,6 +111,17 @@ export function PaymentStep({
     [goToSessions],
   );
 
+  const applyStatus = useCallback(
+    (body: { status: string; paid: boolean }) => {
+      if (body.status === "expired") {
+        setPhase(body.paid ? "paid_without_slot" : "expired");
+      } else if (body.status !== "pending_payment") {
+        goToSessions();
+      }
+    },
+    [goToSessions],
+  );
+
   const checkStatus = useCallback(
     async (signal?: AbortSignal) => {
       try {
@@ -114,18 +130,12 @@ export function PaymentStep({
           cache: "no-store",
         });
         if (!response.ok) return;
-        const body: { status: string; paid: boolean } = await response.json();
-
-        if (body.status === "expired") {
-          setPhase(body.paid ? "paid_without_slot" : "expired");
-        } else if (body.status !== "pending_payment") {
-          goToSessions();
-        }
+        applyStatus(await response.json());
       } catch {
         // Rede oscilou: a próxima consulta tenta de novo.
       }
     },
-    [goToSessions, sessionId],
+    [applyStatus, sessionId],
   );
 
   // Sem cobrança ao abrir: pede uma.
@@ -185,6 +195,31 @@ export function PaymentStep({
       // Sem permissão de área de transferência: deixa o código selecionado para copiar à mão.
       codeRef.current?.select();
     }
+  }
+
+  // Atalho do Modo Teste: paga o PIX pela AbacatePay e segue como se o pagamento tivesse
+  // caído. Em caso de sucesso o botão fica travado até a tela trocar.
+  async function simulate() {
+    const fallback = "Não deu para simular o pagamento. Tente de novo.";
+    setSimulating(true);
+    setSimulateError(null);
+    try {
+      const response = await fetch("/api/payments/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId }),
+      });
+      const body: { status?: string; paid?: boolean; error?: string } = await response.json();
+
+      if (response.ok && body.status && body.status !== "pending_payment") {
+        applyStatus({ status: body.status, paid: Boolean(body.paid) });
+        return;
+      }
+      setSimulateError(body.error ?? fallback);
+    } catch {
+      setSimulateError(fallback);
+    }
+    setSimulating(false);
   }
 
   function retry() {
@@ -297,20 +332,39 @@ export function PaymentStep({
               />
             </div>
 
-            <Button
-              type="button"
-              size="lg"
-              onClick={copyCode}
-              disabled={!payment}
-              className="gap-2 self-start px-5"
-            >
-              {copied ? (
-                <Check aria-hidden="true" strokeWidth={2.4} />
-              ) : (
-                <Copy aria-hidden="true" strokeWidth={2.2} />
-              )}
-              <span aria-live="polite">{copied ? "Código copiado" : "Copiar código"}</span>
-            </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                size="lg"
+                onClick={copyCode}
+                disabled={!payment}
+                className="gap-2 px-5"
+              >
+                {copied ? (
+                  <Check aria-hidden="true" strokeWidth={2.4} />
+                ) : (
+                  <Copy aria-hidden="true" strokeWidth={2.2} />
+                )}
+                <span aria-live="polite">{copied ? "Código copiado" : "Copiar código"}</span>
+              </Button>
+              {canSimulate ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={simulate}
+                  disabled={!payment || simulating}
+                  className="px-5"
+                >
+                  {simulating ? "Simulando..." : "Simular pagamento"}
+                </Button>
+              ) : null}
+            </div>
+            {simulateError ? (
+              <p role="alert" className="text-destructive text-sm font-bold">
+                {simulateError}
+              </p>
+            ) : null}
           </div>
         </div>
       )}

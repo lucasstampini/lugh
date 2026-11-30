@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
+import { isTestMode } from "@/lib/abacatepay";
 import { formatPrice } from "@/lib/format-price";
 import { formatSessionDate } from "@/lib/format-session-date";
 import { initials } from "@/lib/initials";
@@ -127,6 +128,7 @@ async function PaymentPage({
               interviewerId={interviewerId}
               initialPayment={initialPayment}
               initialExpired={expired}
+              canSimulate={isTestMode()}
             />
           </div>
 

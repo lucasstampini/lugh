@@ -14,7 +14,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SessionForUser } from "@/lib/sessions";
 
+import { AbacatePayError } from "@/lib/abacatepay";
+
 import { POST } from "./create/route";
+import { POST as SIMULATE } from "./simulate/route";
 import { GET } from "./status/route";
 
 const mocks = vi.hoisted(() => ({
@@ -22,6 +25,13 @@ const mocks = vi.hoisted(() => ({
   getSessionForUser: vi.fn(),
   ensurePayment: vi.fn(),
   refreshPaymentStatus: vi.fn(),
+  simulatePayment: vi.fn(),
+  isTestMode: vi.fn(),
+}));
+
+vi.mock("@/lib/abacatepay", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/abacatepay")>()),
+  isTestMode: mocks.isTestMode,
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -33,6 +43,7 @@ vi.mock("@/lib/sessions", () => ({ getSessionForUser: mocks.getSessionForUser })
 vi.mock("@/lib/payments", () => ({
   ensurePayment: mocks.ensurePayment,
   refreshPaymentStatus: mocks.refreshPaymentStatus,
+  simulatePayment: mocks.simulatePayment,
 }));
 
 const SESSION_ID = "0b8f6c1e-4a57-4d0b-9c58-2f1f4f3f7a10";
@@ -74,8 +85,19 @@ function status(sessionId: string | null = SESSION_ID) {
   return GET(new Request(`http://localhost/api/payments/status${query}`));
 }
 
+function simulate(body: unknown = { sessionId: SESSION_ID }) {
+  return SIMULATE(
+    new Request("http://localhost/api/payments/simulate", {
+      method: "POST",
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    }),
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.isTestMode.mockReturnValue(true);
+  mocks.simulatePayment.mockResolvedValue({ status: "scheduled", paid: true });
   mocks.getUser.mockResolvedValue({ data: { user: { id: USER_ID } } });
   mocks.getSessionForUser.mockResolvedValue(session());
   mocks.ensurePayment.mockResolvedValue({ kind: "pending", payment });
@@ -175,5 +197,60 @@ describe("GET /api/payments/status", () => {
     mocks.refreshPaymentStatus.mockRejectedValue(new Error("timeout"));
 
     expect((await status()).status).toBe(500);
+  });
+});
+
+describe("POST /api/payments/simulate", () => {
+  it("paga o PIX da sessão para o candidato no Modo Teste", async () => {
+    const response = await simulate();
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "scheduled", paid: true });
+    expect(mocks.simulatePayment).toHaveBeenCalledWith(SESSION_ID);
+  });
+
+  it("não existe fora do Modo Teste", async () => {
+    mocks.isTestMode.mockReturnValue(false);
+
+    expect((await simulate()).status).toBe(404);
+    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.simulatePayment).not.toHaveBeenCalled();
+  });
+
+  it.each(["{", { sessionId: "abc" }, {}])("recusa corpo inválido: %j", async (body) => {
+    expect((await simulate(body)).status).toBe(400);
+    expect(mocks.simulatePayment).not.toHaveBeenCalled();
+  });
+
+  it("exige login", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: null } });
+
+    expect((await simulate()).status).toBe(401);
+    expect(mocks.simulatePayment).not.toHaveBeenCalled();
+  });
+
+  it("responde 404 para o entrevistador e para quem não participa", async () => {
+    mocks.getSessionForUser.mockResolvedValue(session({ role: "interviewer" }));
+    expect((await simulate()).status).toBe(404);
+
+    mocks.getSessionForUser.mockResolvedValue(null);
+    expect((await simulate()).status).toBe(404);
+
+    expect(mocks.simulatePayment).not.toHaveBeenCalled();
+  });
+
+  it("responde 502 sem vazar o erro quando a AbacatePay recusa", async () => {
+    mocks.simulatePayment.mockRejectedValue(new AbacatePayError("Token inválido", 401));
+
+    const response = await simulate();
+
+    expect(response.status).toBe(502);
+    expect((await response.json()).error).not.toContain("Token");
+  });
+
+  it("responde 500 quando o banco falha", async () => {
+    mocks.simulatePayment.mockRejectedValue(new Error("timeout"));
+
+    expect((await simulate()).status).toBe(500);
   });
 });

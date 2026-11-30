@@ -6,6 +6,7 @@ import {
   createPixCharge,
   createSubAccount,
   isSplitUnavailable,
+  simulatePixPayment,
 } from "./abacatepay";
 
 const env = { ABACATEPAY_API_KEY: "abc_dev_test" };
@@ -160,5 +161,26 @@ describe("checkPixCharge", () => {
     expect(String(url)).toBe("https://api.abacatepay.com/v2/transparents/check?id=pix_char_1");
     expect(init.method).toBe("GET");
     expect(init.body).toBeUndefined();
+  });
+});
+
+describe("simulatePixPayment", () => {
+  it("paga a cobrança pelo id no endpoint de simulação", async () => {
+    const fetchMock = mockFetch(200, { data: { id: "pix_char_1", status: "PAID" }, success: true });
+
+    await expect(simulatePixPayment("pix_char_1", env)).resolves.toBeUndefined();
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(String(url)).toBe(
+      "https://api.abacatepay.com/v2/transparents/simulate-payment?id=pix_char_1",
+    );
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toEqual({ metadata: {} });
+  });
+
+  it("vira erro quando a AbacatePay recusa (chave de produção, cobrança expirada)", async () => {
+    mockFetch(400, { error: "Simulação indisponível", success: false });
+
+    await expect(simulatePixPayment("pix_char_1", env)).rejects.toBeInstanceOf(AbacatePayError);
   });
 });

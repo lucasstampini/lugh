@@ -185,6 +185,19 @@ export function isTestMode(env: Env = process.env): boolean {
   return (env.ABACATEPAY_API_KEY ?? "").startsWith("abc_dev_");
 }
 
+// Marca uma cobrança PIX como paga sem dinheiro de verdade. Só existe no Modo Teste: com
+// chave de produção a AbacatePay recusa. Quem chama confere o status depois, pelo mesmo
+// caminho do pagamento real.
+export async function simulatePixPayment(chargeId: string, env?: Env): Promise<void> {
+  await request<Record<string, unknown>>({
+    method: "POST",
+    path: "/transparents/simulate-payment",
+    query: { id: chargeId },
+    body: { metadata: {} },
+    env,
+  });
+}
+
 // Saca da subconta por PIX para a chave do CPF ou CNPJ do titular (não há como escolher
 // outra chave). A taxa do saque sai do próprio valor. externalId é a idempotência:
 // repetir com o mesmo id e o mesmo valor devolve o saque que já existe, sem outro PIX.

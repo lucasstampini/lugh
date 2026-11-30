@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { isTestMode } from "@/lib/abacatepay";
 import { canSendFeedback } from "@/lib/feedback";
 import { formatSessionDate } from "@/lib/format-session-date";
 import { initials } from "@/lib/initials";
@@ -10,6 +11,7 @@ import { expireUnpaidSessions, PAYMENT_WINDOW_MINUTES } from "@/lib/payments";
 import { ROOM_OPENS_BEFORE_MINUTES, roomAccess } from "@/lib/room/session";
 import { closeMissedSessions } from "@/lib/sessions";
 import { createClient } from "@/lib/supabase/server";
+import { AdvanceSessionButton } from "./advance-session-button";
 
 export const instant = false;
 
@@ -92,6 +94,8 @@ export default async function SessionsPage({ searchParams }: PageProps<"/sessoes
     .order("starts_at", { ascending: false });
 
   const isInterviewer = profile?.role === "interviewer";
+  // Modo Teste da AbacatePay: mostra o atalho de adiantar a sessão, para a demo.
+  const canAdvance = isTestMode();
 
   // Nome dos dois lados de cada sessão. profiles não tem leitura pública, então
   // o nome do candidato (e o do entrevistador) sai pela função, que só responde
@@ -194,23 +198,28 @@ export default async function SessionsPage({ searchParams }: PageProps<"/sessoes
               Entrar na sala
             </Link>
           ) : (
-            <div className="flex flex-col items-center gap-1.5">
-              <Button
-                type="button"
-                disabled
-                aria-describedby={`sala-${session.id}`}
-                className="h-12 px-5"
-              >
-                Entrar na sala
-              </Button>
-              <span
-                id={`sala-${session.id}`}
-                className="text-muted-foreground font-mono text-xs"
-              >
-                {access === "early"
-                  ? `abre ${ROOM_OPENS_BEFORE_MINUTES} min antes`
-                  : "horário encerrado"}
-              </span>
+            <div className="flex flex-wrap items-start gap-3">
+              {canAdvance && session.status === "scheduled" && access === "early" ? (
+                <AdvanceSessionButton sessionId={session.id} />
+              ) : null}
+              <div className="flex flex-col items-center gap-1.5">
+                <Button
+                  type="button"
+                  disabled
+                  aria-describedby={`sala-${session.id}`}
+                  className="h-12 px-5"
+                >
+                  Entrar na sala
+                </Button>
+                <span
+                  id={`sala-${session.id}`}
+                  className="text-muted-foreground font-mono text-xs"
+                >
+                  {access === "early"
+                    ? `abre ${ROOM_OPENS_BEFORE_MINUTES} min antes`
+                    : "horário encerrado"}
+                </span>
+              </div>
             </div>
           )
         ) : session.status === "completed" ? (
