@@ -19,6 +19,7 @@ import {
   paymentSecondsLeft,
   refreshPaymentStatus,
   releasePayment,
+  simulatePayment,
   sumEarnings,
 } from "./payments";
 
@@ -33,6 +34,7 @@ type Result = { data?: unknown; error?: { code?: string; message: string } | nul
 const mocks = vi.hoisted(() => ({
   createPixCharge: vi.fn(),
   checkPixCharge: vi.fn(),
+  simulatePixPayment: vi.fn(),
   withdrawFromSubAccount: vi.fn(),
   isTestMode: vi.fn(),
   notifySessionConfirmed: vi.fn(),
@@ -89,6 +91,7 @@ vi.mock("@/lib/abacatepay", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./abacatepay")>()),
   createPixCharge: mocks.createPixCharge,
   checkPixCharge: mocks.checkPixCharge,
+  simulatePixPayment: mocks.simulatePixPayment,
   withdrawFromSubAccount: mocks.withdrawFromSubAccount,
   isTestMode: mocks.isTestMode,
 }));
@@ -430,6 +433,47 @@ describe("refreshPaymentStatus", () => {
     database({ "sessions.select": { data: null } });
 
     await expect(refreshPaymentStatus(SESSION_ID, NOW)).resolves.toBeNull();
+  });
+});
+
+describe("simulatePayment", () => {
+  const pending = { abacate_billing_id: "pix_char_1", status: "pending" };
+
+  it("paga a cobrança pendente na AbacatePay e confirma pelo caminho real", async () => {
+    database({
+      "sessions.select": { data: { status: "pending_payment", created_at: CREATED_AT } },
+      "payments.select": (call) =>
+        call.filters.abacate_billing_id
+          ? { data: { id: "pay-1", session_id: SESSION_ID } }
+          : { data: pending },
+    });
+    mocks.checkPixCharge.mockResolvedValue("PAID");
+
+    await simulatePayment(SESSION_ID, NOW);
+
+    expect(mocks.simulatePixPayment).toHaveBeenCalledWith("pix_char_1");
+    expect(callsTo("sessions", "update")[0].values).toEqual({ status: "scheduled" });
+  });
+
+  it("não simula de novo um pagamento que já foi feito", async () => {
+    database({
+      "sessions.select": { data: { status: "scheduled", created_at: CREATED_AT } },
+      "payments.select": { data: { ...pending, status: "paid" } },
+    });
+
+    await expect(simulatePayment(SESSION_ID, NOW)).resolves.toEqual({
+      status: "scheduled",
+      paid: true,
+    });
+    expect(mocks.simulatePixPayment).not.toHaveBeenCalled();
+  });
+
+  it("repassa o erro quando a AbacatePay recusa a simulação", async () => {
+    database({ "payments.select": { data: pending } });
+    mocks.simulatePixPayment.mockRejectedValue(new AbacatePayError("Simulação indisponível", 400));
+
+    await expect(simulatePayment(SESSION_ID, NOW)).rejects.toBeInstanceOf(AbacatePayError);
+    expect(callsTo("sessions", "update")).toHaveLength(0);
   });
 });
 

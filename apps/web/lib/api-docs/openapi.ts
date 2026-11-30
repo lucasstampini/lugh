@@ -258,6 +258,44 @@ export function buildOpenApiSpec() {
           },
         },
       },
+      "/api/payments/simulate": {
+        post: {
+          tags: ["Pagamentos"],
+          summary: "Paga o PIX da sessão sem dinheiro de verdade (só no Modo Teste)",
+          description:
+            "Atalho da demo. Só existe com chave de teste da AbacatePay (abc_dev_) e só para " +
+            "o candidato da sessão. A confirmação segue o caminho do pagamento real.",
+          security: sessionCookie,
+          requestBody: {
+            required: true,
+            ...jsonContent({
+              type: "object",
+              required: ["sessionId"],
+              properties: { sessionId: sessionIdProperty },
+            }),
+          },
+          responses: {
+            200: {
+              description: "Status depois da simulação",
+              ...jsonContent({
+                type: "object",
+                required: ["status", "paid"],
+                properties: {
+                  status: { type: "string", description: "Status atual da sessão" },
+                  paid: { type: "boolean" },
+                },
+              }),
+            },
+            400: errorResponse("Corpo inválido"),
+            401: errorResponse("Sem login"),
+            404: errorResponse(
+              "Fora do Modo Teste, sessão inexistente, de outras pessoas, ou quem chamou é o entrevistador",
+            ),
+            500: errorResponse("Falha nossa"),
+            502: errorResponse("A AbacatePay recusou a simulação"),
+          },
+        },
+      },
       "/api/webhooks/abacatepay": {
         post: {
           tags: ["Webhooks"],
