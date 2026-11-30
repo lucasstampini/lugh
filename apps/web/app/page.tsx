@@ -13,6 +13,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { DemoVideo } from "@/components/demo/demo-video";
 import { RoomCollage } from "@/components/demo/room-collage";
 import { PriceStepper } from "@/components/demo/price-stepper";
 import { PortalGate } from "@/components/motion/portal-gate";
@@ -388,8 +389,8 @@ export default function Home() {
           </div>
         </section>
 
-        {/* A sala: captura da sala de verdade (editor compartilhado, vídeo e o
-            cursor da outra pessoa), na moldura de tinta do resto da página. */}
+        {/* A sala: vídeo de demonstração da sala de verdade, na moldura de tinta
+            do resto da página. Só a capa carrega com a página. */}
         <section id="a-sala" className="edge-t bg-background">
           <div className={`${SECTION} flex flex-col gap-[clamp(24px,3vw,40px)] py-[clamp(56px,7vw,96px)]`}>
             <SectionHead eyebrow="A sala" title="Vídeo, código e quadro na mesma tela">
@@ -400,16 +401,9 @@ export default function Home() {
             </SectionHead>
 
             <figure className="rise flex flex-col gap-3">
-              <Image
-                src="/illustrations/sala.png"
-                alt="Sala de entrevista do Lugh: vídeo das duas pessoas à esquerda e, à direita, o editor com uma solução em Python e o cursor da entrevistadora"
-                width={2160}
-                height={1215}
-                sizes="(min-width: 1240px) 1144px, 92vw"
-                className="edge h-auto w-full rounded-[18px] shadow-[7px_7px_0_var(--border)]"
-              />
+              <DemoVideo />
               <figcaption className="text-muted-foreground font-mono text-xs">
-                captura da sala do Lugh, com nomes ilustrativos
+                demonstração da sala do Lugh, em 30 segundos
               </figcaption>
             </figure>
           </div>
