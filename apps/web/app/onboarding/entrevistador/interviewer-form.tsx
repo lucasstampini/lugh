@@ -3,7 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { createInterviewerProfile } from "@/app/onboarding/actions";
 import { AvatarUpload } from "@/app/onboarding/candidato/avatar-upload";
 import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
@@ -122,6 +122,15 @@ export function InterviewerForm({
     });
   }
 
+  // Envio pelo onSubmit, e não por <form action>: o React limpa os campos não controlados
+  // depois de uma action de formulário, e um erro de validação apagava tudo o que a pessoa
+  // já tinha preenchido. Assim os campos ficam como estão e só o erro aparece.
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => formAction(data));
+  }
+
   const previewRole = [preview.headline.trim(), preview.company.trim()].filter(Boolean).join(" · ");
   const previewSeniority = seniorityLabels[preview.seniority] ?? null;
   const previewBio = preview.bio.trim();
@@ -131,7 +140,7 @@ export function InterviewerForm({
   return (
     <div className="flex flex-wrap items-start gap-x-14 gap-y-9">
       <form
-        action={formAction}
+        onSubmit={handleSubmit}
         onChange={handleChange}
         noValidate
         className="flex min-w-0 flex-[999_1_480px] flex-col gap-6"
