@@ -71,7 +71,7 @@ O Lugh tem duas metades: um **marketplace** (perfis, busca, agenda, pagamento, f
 | Banco e autenticação | Supabase (Postgres, Auth, RLS em todas as tabelas) | Supabase Cloud |
 | Colaboração em tempo real | Yjs, com Hocuspocus como servidor (`apps/collab`) | Render |
 | Editor de código | Monaco, sincronizado por `y-monaco` | navegador |
-| Quadro | Excalidraw, sincronizado por `y-excalidraw` | navegador |
+| Quadro | Excalidraw, sincronizado por binding próprio (`lib/room/board-binding.ts`) | navegador |
 | Validação | zod, o mesmo schema no cliente e no servidor | |
 | Testes | Vitest (unidade e integração) e Playwright (E2E) | |
 

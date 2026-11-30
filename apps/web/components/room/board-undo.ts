@@ -6,9 +6,8 @@ import type * as Y from "yjs";
 // poderia apagar o desenho do outro. Por isso o desfazer passa a ser do Yjs: um
 // Y.UndoManager que só rastreia as transações do nosso binding (as nossas ações).
 //
-// O y-excalidraw tem isso pronto (`undoConfig`), mas procura os botões por
-// aria-label="Undo"/"Redo", que com a interface em português viram "Desfazer"/"Refazer";
-// ele não acha os botões e quebra. Aqui usamos as classes dos contêineres, que não
+// Os botões não são achados por aria-label ("Undo"/"Redo"), que com a interface em
+// português viram "Desfazer"/"Refazer". Aqui usamos as classes dos contêineres, que não
 // dependem do idioma, e delegação de eventos (funciona mesmo se o Excalidraw recriar os botões).
 
 const UNDO_BUTTON = ".undo-button-container";
